@@ -1,0 +1,13 @@
+/build/
+/sources/
+/artifacts/
+*.iso
+*.img
+*.gz
+*.bz2
+*.xz
+*.7z
+*.zip
+*.tar
+*.tar.gz
+*.tar.bz2
