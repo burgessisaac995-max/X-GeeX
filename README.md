@@ -1,11 +1,15 @@
 # X-GeeX
 
-**X-GeeX** is a project to adapt the classic GeeXboX 1.0 multimedia live system for the original Microsoft Xbox.
+**X-GeeX** is a project to adapt the classic GeeXboX multimedia Linux distribution for the original Microsoft Xbox, initially targeting the 1.6/1.6B motherboard family.
 
-The project is being developed as two deliverables:
+X-GeeX is not a Windows Media Center port and does not replace the Xbox dashboard. The intended first release is a lightweight Linux media center that can be launched manually from the existing UnleashX Applications menu.
 
-1. An Xbox-bootable ISO for disc-based testing.
-2. A dashboard application that launches Linux on demand from the existing softmodded Xbox. It must not replace the normal dashboard or run automatically at power-on.
+## Project deliverables
+
+1. A dashboard-launched Xbox Linux application.
+2. A separate Xbox-bootable disc image for testing.
+3. A lightweight media-center interface and playback stack.
+4. A later, non-destructive installer that preserves existing Xbox partitions and dashboard files.
 
 ## Verified inputs and source patch
 
@@ -24,6 +28,17 @@ The supplied Xbox Linux patch has been applied successfully to a separate copy o
 
 This confirms patch application, not a successful kernel build. No Xbox kernel has been compiled yet.
 
+## Intended user experience
+
+- Boot the Xbox normally.
+- Open Applications in the existing dashboard.
+- Select **X-GeeX**.
+- Launch Linux manually.
+- Navigate the media center with the original Xbox controller, once native controller input is implemented and tested.
+- Play local media and, if hardware and decoder testing succeeds, DVDs/VCDs and network media.
+
+The DVD drive is expected to be accessed through Linux IDE/ATAPI support. DVD playback and commercial-disc compatibility are unverified. The PC GeeXboX hardware list's "Xbox GamePad" entry is not proof of direct controller support on the Xbox console.
+
 ## Xbox dashboard launch approach
 
 The target UnleashX application folder is:
@@ -38,9 +53,17 @@ E:\Apps\X-GeeX\
 
 The XBE Linux bootloader will be built in hard-drive loading mode, so the kernel and initrd remain separate files beside the XBE. The upstream loader documents a 1 MB limit for its embedded-kernel mode; the HDD mode loads files from the XBE directory. The existing GeeXboX kernel is 2,263,944 bytes, so embedded mode is not suitable.
 
-The intended experience is: boot the Xbox normally, open Applications, select **X-GeeX**, and launch Linux manually. The normal dashboard startup remains unchanged.
+Cromwell is primarily a replacement Xbox BIOS. Xromwell is a Cromwell-derived Xbox executable that can be launched like another XBE. The exact loader implementation must be inspected and tested before final selection. The project does not currently require flashing a BIOS.
 
-See [Xbox dashboard install and test plan](docs/XBOX_DASHBOARD_INSTALL.md).
+See [Xbox dashboard install and test plan](docs/XBOX_DASHBOARD_INSTALL.md) and [boot-chain notes](docs/BOOT_CHAIN.md).
+
+## Media-center design
+
+The target is a lightweight, controller-operated media center inspired by the living-room experience of Windows XP Media Center, implemented with Linux software rather than porting Windows Media Center.
+
+Planned features include local audio/video/photo browsing, MPEG playback, DVD/VCD investigation, network media, and optional later demos or source ports. Every feature must be checked against Xbox-specific drivers, memory limits, and CPU performance.
+
+See [Media Center Edition design specification](docs/MEDIA_CENTER_EDITION.md).
 
 ## Windows build environment
 
@@ -57,5 +80,6 @@ This repository contains project documentation and build scripts. The original G
 - [Build status](docs/BUILD_STATUS.md)
 - [Xbox boot-chain notes](docs/BOOT_CHAIN.md)
 - [Xbox dashboard installation/test plan](docs/XBOX_DASHBOARD_INSTALL.md)
+- [Media Center Edition design](docs/MEDIA_CENTER_EDITION.md)
 
 No ISO has been regenerated, no XBE has been built, and no files have been installed on the Xbox yet.
