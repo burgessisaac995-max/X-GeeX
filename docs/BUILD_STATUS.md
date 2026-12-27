@@ -16,7 +16,7 @@ Extracted `GEEXBOX/boot/vmlinuz` from the ISO and scanned the binary's embedded 
 ```
 
 Kernel binary size: 2,263,944 bytes.
-Kernel binary SHA-256: `14dadc40ef290e05ca519d3b554fc88e17a0453e90a6fc268eec1d028caebaf1`.
+Kernel binary SHA-256: `14dadc40ef290e05ca519d3d554fc88e17a0453e90a6fc268eec1d028caebaf1`.
 
 ## Source and patch verification
 
@@ -29,15 +29,23 @@ Kernel binary SHA-256: `14dadc40ef290e05ca519d3b554fc88e17a0453e90a6fc268eec1d02
 
 This proves source-level patch application only. It does not prove that the kernel compiles or boots.
 
-## Xbox bootloader research
+## Bootloader research
 
-The original Xbox Linux `xbeboot` project provides an XBE application loader for standard i386 bzImage kernels and initrd files. Its README documents an embedded mode with a 1 MB kernel limit and a hard-drive mode that reads the kernel/initrd as separate files.
+- The Xbox Linux `xbeboot` project provides an XBE that loads standard i386 bzImage kernels and optional initrd files.
+- Its documented embedded mode has a 1 MB kernel limit; HDD mode reads the kernel and initrd as separate files.
+- Cromwell is primarily a replacement BIOS. Xromwell is a Cromwell-derived XBE that can be launched from a dashboard. These are related but distinct boot paths.
+- The current GeeXboX kernel is 2,263,944 bytes, so the documented embedded mode is unsuitable.
+- The HDD-loading XBE approach remains a candidate, pending source inspection, build, and console testing.
 
-The current GeeXboX kernel is 2,263,944 bytes, so it cannot use the documented embedded mode. The loader's HDD-mode source allocates memory based on the actual kernel file size. HDD mode is therefore the candidate for a dashboard application, pending compilation and console testing.
+The intended UnleashX application location is `E:\Apps\X-GeeX\`. Launch must remain manual from Applications; normal dashboard startup must remain unchanged.
 
-The intended UnleashX application location is `E:\Apps\X-GeeX\`, with `default.xbe`, `linuxboot.cfg`, `vmlinuz`, and `initrd.gz`. This is a manual launch from Applications and does not change the normal startup dashboard.
+## New design findings
 
-See [XBOX_DASHBOARD_INSTALL.md](XBOX_DASHBOARD_INSTALL.md) and upstream [xbeboot](https://github.com/xbox-linux/xbeboot).
+- GeeXboX's PC hardware list mentions an Xbox GamePad, but this does not prove that the PC joystick driver supports direct input from the original Xbox controller ports on the console. X-GeeX needs a verified Xbox-native input path.
+- The Xbox DVD drive is an IDE/ATAPI device. Linux should discover it through IDE/ATAPI enumeration; BIOS-ROM dumping or reverse-searching should not be a prerequisite for ordinary drive detection.
+- DVD/VCD playback is a design target, not a verified feature. Drive access, disc formats, decoder performance, navigation, and commercial-disc compatibility must be tested separately.
+- The historical GeeXboX Wii port was unofficial and experimental. It is evidence of a community adaptation, not proof of complete Wii support or direct Xbox compatibility.
+- Sony's official Linux for PlayStation 2 kit is useful historical reference material, but its MIPS-based hardware, kernel, and drivers are not directly reusable on the x86 Xbox.
 
 ## Windows build environment
 
@@ -45,13 +53,14 @@ The connected build computer is Windows. The installed GCC reports target `x86_6
 
 ## Not done yet
 
-- No compatible i386 Linux kernel cross-compiler/build chain has been established.
+- No compatible i386 Linux cross-compiler/build chain has been established.
 - No Xbox kernel has been compiled.
 - No XBE bootloader has been built.
 - The GeeXboX initrd startup path and kernel arguments have not yet been adapted/verified for Xbox HDD loading.
 - No Xbox ISO has been regenerated.
 - No ISO or application files have been uploaded to the Xbox.
 - No hardware boot test has been performed.
+- Controller support and DVD playback have not been tested under X-GeeX.
 
 ## Safety and distribution
 
