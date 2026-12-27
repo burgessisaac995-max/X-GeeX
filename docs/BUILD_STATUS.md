@@ -9,7 +9,7 @@
 
 ## Exact kernel identified inside the ISO
 
-Extracted `GEEXBOX/boot/vmlinuz` from the ISO and scanned the binary's embedded version string. The actual result is:
+Extracted `GEEXBOX/boot/vmlinuz` from the ISO and scanned the binary's embedded version string:
 
 ```
 2.6.16.17 (aurel@homer) #1 Wed Jun 21 22:11:36 CEST 2006
@@ -18,37 +18,41 @@ Extracted `GEEXBOX/boot/vmlinuz` from the ISO and scanned the binary's embedded 
 Kernel binary size: 2,263,944 bytes.
 Kernel binary SHA-256: `14dadc40ef290e05ca519d3b554fc88e17a0453e90a6fc268eec1d028caebaf1`.
 
-This is direct evidence from the kernel binary, not just a release-note inference. GeeXboX 1.0's published changelog independently lists Linux 2.6.16.17.
+## Source and patch verification
 
-## ISO layout
+- Linux source archive: `linux-2.6.16.17-source.tar.gz`.
+- The source Makefile identifies version 2.6.16.17.
+- The Xbox patch was applied to a separate copy of that exact source tree using the local Node.js unified-diff applier.
+- Result: **PASS — 63 files, 80 hunks, 16,284 lines added, 125 removed, zero rejects**.
+- Xbox-specific files and configuration are present, including `CONFIG_X86_XBOX=y`, `CONFIG_I2C_XBOX=y`, `CONFIG_FB_XBOX=y`, and `CONFIG_XBOX_PARTITION=y`.
+- The pristine source tree remains separate from the patched test tree.
 
-The ISO contains:
+This proves source-level patch application only. It does not prove that the kernel compiles or boots.
 
-- `GEEXBOX/boot/isolinux.bin`
-- `GEEXBOX/boot/isolinux.cfg`
-- `GEEXBOX/boot/vmlinuz`
-- `GEEXBOX/boot/initrd.gz`
-- `GEEXBOX/bin.tar.lzma`
-- `GEEXBOX/etc/version` (reports `1.0`)
+## Xbox bootloader research
 
-The ISOLINUX configuration loads `vmlinuz` and `initrd.gz` using PC-style boot parameters. No standalone Linux kernel source tree is present in the ISO.
+The original Xbox Linux `xbeboot` project provides an XBE application loader for standard i386 bzImage kernels and initrd files. Its README documents an embedded mode with a 1 MB kernel limit and a hard-drive mode that reads the kernel/initrd as separate files.
 
-## Xbox patch inspection
+The current GeeXboX kernel is 2,263,944 bytes, so it cannot use the documented embedded mode. The loader's HDD-mode source allocates memory based on the actual kernel file size. HDD mode is therefore the candidate for a dashboard application, pending compilation and console testing.
 
-The compressed patch expands to a unified diff that introduces `CONFIG_X86_XBOX`, Xbox machine-specific code, Xbox SMBus/I2C support, Xbox partition support, and related driver/configuration changes.
+The intended UnleashX application location is `E:\Apps\X-GeeX\`, with `default.xbe`, `linuxboot.cfg`, `vmlinuz`, and `initrd.gz`. This is a manual launch from Applications and does not change the normal startup dashboard.
 
-The patch's name is `linux-2.6.16-xbox.patch.gz`; SourceForge lists this exact patch in the Xbox Linux project's Linux 2.6 folder, dated 2006-03-28. That is the 2.6.16 base series, whereas the ISO's compiled kernel identifies itself as 2.6.16.17. The patch may apply with context adjustments, but this has not yet been proven.
+See [XBOX_DASHBOARD_INSTALL.md](XBOX_DASHBOARD_INSTALL.md) and upstream [xbeboot](https://github.com/xbox-linux/xbeboot).
 
-**Important:** the ISO contains a compiled kernel binary, not the C source tree. A unified-diff kernel patch cannot be applied to `vmlinuz`. The next step is to obtain the exact 2.6.16.17 source tree, test the Xbox patch against it, and review any rejected hunks before building.
+## Windows build environment
 
-## Environment notes
-
-The connected Windows computer has Windows `tar.exe` and GCC available. WSL is not installed, and `xorriso`, `mkisofs`, `genisoimage`, and GNU `patch` were not found in the initial PATH check. The local preparation script stages the ISO and patch without modifying originals.
+The connected build computer is Windows. The installed GCC reports target `x86_64-w64-mingw32`; it is a Windows-targeting compiler, not the required Linux i386 kernel compiler. WSL is not installed and is not part of this project plan. The available `mingw32-make` alone does not make this compiler suitable for building a Linux kernel.
 
 ## Not done yet
 
-- Exact 2.6.16.17 source tree not yet staged.
-- Xbox patch applicability to 2.6.16.17 not yet tested.
-- No kernel or initramfs has been rebuilt.
-- No Xbox bootloader/boot handoff has been implemented.
-- No ISO has been modified or generated.
+- No compatible i386 Linux kernel cross-compiler/build chain has been established.
+- No Xbox kernel has been compiled.
+- No XBE bootloader has been built.
+- The GeeXboX initrd startup path and kernel arguments have not yet been adapted/verified for Xbox HDD loading.
+- No Xbox ISO has been regenerated.
+- No ISO or application files have been uploaded to the Xbox.
+- No hardware boot test has been performed.
+
+## Safety and distribution
+
+The original ISO and patch inputs remain unchanged. The duplicate test ISO remains unchanged. Keep credentials and console network details out of GitHub. Do not replace dashboard/startup files or flash the console as part of this test. Do not publish the original GeeXboX ISO or a derivative containing its bundled files until redistribution permissions are confirmed.
