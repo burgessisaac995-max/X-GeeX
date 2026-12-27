@@ -65,6 +65,12 @@ Planned features include local audio/video/photo browsing, MPEG playback, DVD/VC
 
 See [Media Center Edition design specification](docs/MEDIA_CENTER_EDITION.md).
 
+## Native self-updating system
+
+The first X-GeeX prototype is required to include a complete native-code updater that can update itself, drivers, applications, libraries, and kernel components. A small bootstrap helper and rollback path are included from the first prototype so updater self-replacement does not depend on a future updater.
+
+See [Native self-updating updater design](docs/UPDATER_DESIGN.md) for the architecture, FTP update-host plan, package verification, safe installation, rollback, and hardware acceptance tests. The design is documented; the updater and Xbox-side download path have not yet been implemented or tested.
+
 ## Windows build environment
 
 The connected build PC runs Windows. The installed MinGW GCC identifies its target as `x86_64-w64-mingw32`, so it is not a Linux i386 kernel compiler. The installed MinGW linker supports PE emulations rather than the ELF linker target required by the legacy Xbox bootloader build. WSL is not part of this project plan.
@@ -81,5 +87,6 @@ This repository contains project documentation and build scripts. The original G
 - [Xbox boot-chain notes](docs/BOOT_CHAIN.md)
 - [Xbox dashboard installation/test plan](docs/XBOX_DASHBOARD_INSTALL.md)
 - [Media Center Edition design](docs/MEDIA_CENTER_EDITION.md)
+- [Native self-updating updater design](docs/UPDATER_DESIGN.md)
 
 No ISO has been regenerated, no XBE has been built, and no files have been installed on the Xbox yet.
