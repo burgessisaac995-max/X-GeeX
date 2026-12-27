@@ -9,7 +9,7 @@
 
 ## Exact kernel identified inside the ISO
 
-Extracted `GEEXBOOX/boot/vmlinuz` from the ISO and scanned the binary's embedded version string. The actual result is:
+Extracted `GEEXBOX/boot/vmlinuz` from the ISO and scanned the binary's embedded version string. The actual result is:
 
 ```
 2.6.16.17 (aurel@homer) #1 Wed Jun 21 22:11:36 CEST 2006
