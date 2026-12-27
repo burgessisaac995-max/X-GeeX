@@ -10,7 +10,7 @@ For UnleashX, applications are discovered from `E:\Apps`, `F:\Apps`, and `G:\App
 
 ```
 E:\Apps\X-GeeX\
-  default.xbe       Xbox Linux XBE bootloader, built in HDD-loading mode
+  default.xbe       Xbox Linux XBE bootloader
   linuxboot.cfg     XBE boot configuration
   vmlinuz            Xbox-patched Linux kernel
   initrd.gz          GeeXboX initial RAM filesystem
@@ -20,14 +20,34 @@ The application folder should be visible as **X-GeeX** in the dashboard Applicat
 
 ## Bootloader selection
 
-The Xbox Linux `xbeboot` project provides an XBE that loads a standard i386 bzImage kernel and optional initrd. Its README documents two modes:
+Three related projects must be distinguished:
 
-- **Embedded mode:** links the kernel, initrd, and config into the XBE; its documented kernel-size limit is 1 MB.
-- **HDD mode:** reads `linuxboot.cfg`, then loads the kernel and initrd as separate files from the XBE's directory.
+- **Cromwell:** an open-source replacement Xbox BIOS.
+- **Xromwell:** a Cromwell-derived XBE that can be launched as a dashboard application when the console's existing softmod/BIOS permits it.
+- **xbeboot:** a separate Xbox Linux XBE bootloader that loads standard i386 bzImage kernels and optional initrd files.
 
-The current GeeXboX kernel extracted from the ISO is 2,263,944 bytes, so the embedded mode is unsuitable. The source for HDD mode allocates contiguous memory based on the actual file size (`FileSize + 0x1000`); this is the promising path for X-GeeX. It still needs a real build and runtime validation on hardware.
+The project must inspect and build-test the selected implementation. Do not assume that the names refer to the same executable or that every version supports the same kernel format.
 
-Upstream loader source: https://github.com/xbox-linux/xbeboot
+The GeeXboX kernel extracted from the ISO is 2,263,944 bytes, so the documented 1 MB embedded-kernel mode of xbeboot is unsuitable. HDD loading is the candidate approach, pending compilation and runtime validation on hardware.
+
+## Controller input
+
+The original Xbox controller is the intended primary control device for the media center. The GeeXboX PC hardware list mentions an Xbox GamePad, but that is not sufficient evidence that the PC joystick driver can read controllers attached to the original Xbox's built-in controller ports.
+
+The Xbox kernel/input configuration must expose the console controller ports, and the media-center UI must map buttons and analog controls to navigation and playback. A DVD remote should be optional rather than required.
+
+## DVD drive and playback
+
+The original Xbox DVD drive uses an IDE/ATAPI interface. X-GeeX should detect it through Linux IDE/ATAPI device probing rather than relying on a BIOS-ROM dump or reverse-search routine.
+
+DVD/VCD playback remains unverified until the following are tested independently:
+
+1. Kernel detection of the drive.
+2. Reading the disc and supported filesystem.
+3. Access by the selected media player.
+4. MPEG decoding performance.
+5. Controller navigation and playback controls.
+6. Disc-format and commercial-disc compatibility.
 
 ## ISO layout target
 
@@ -56,4 +76,4 @@ The PC ISO's ISOLINUX boot path is not an Xbox boot path. The XBE loader and the
 
 ## Current status
 
-This is the target plan, not a completed installation. No XBE has been built, no ISO has been regenerated, and no files have been transferred to the console yet.
+This is the target plan, not a completed installation. No XBE has been built, no ISO has been regenerated, and no files have been transferred to the Xbox. Controller and DVD playback support are not yet verified.
