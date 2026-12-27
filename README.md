@@ -11,7 +11,7 @@ The working computer currently has:
 - `geexbox-1.0-en.i386.iso` — the 7.1 MB GeeXboX 1.0 i386 live-CD image.
 - `linux-2.6.16-xbox.patch.gz` — the Xbox Linux kernel patch.
 
-The patch adds Xbox-specific i386 platform support. It is a **kernel source patch**, not a binary patch for the finished ISO. GeeXboX 1.0's release notes identify its kernel as Linux 2.6.16.17, so patch compatibility with that exact source revision must be tested before building.
+The patch adds Xbox-specific i386 platform support. It is a **kernel source patch**, not a binary patch for the finished ISO. I extracted `GEEXBOX/boot/vmlinuz` and confirmed its embedded build string is `2.6.16.17 (aurel@homer) #1 Wed Jun 21 22:11:36 CEST 2006`. The ISO does not include the matching kernel source tree, so the Xbox patch must be tested against a separate Linux 2.6.16.17 source checkout before building.
 
 ## Current findings
 
