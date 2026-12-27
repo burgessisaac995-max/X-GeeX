@@ -24,11 +24,27 @@ The supplied `linux-2.6.16-xbox.patch.gz` is a source-code patch for the Linux 2
 
 The first source target to test is Linux 2.6.16.17, matching the version embedded in the ISO kernel. Obtain that source revision, apply the Xbox patch in a separate working copy, and record every clean hunk, offset, fuzz application, or rejection. Do not silently accept rejected hunks or assume a patch for the 2.6.16 base is automatically identical to a patch for 2.6.16.17.
 
+## Xbox boot options: Cromwell, Xromwell, and XBE loaders
+
+These names are related but should not be treated as interchangeable:
+
+- **Cromwell** is an open-source replacement BIOS for the original Xbox. Flashing a BIOS is not required for the initial X-GeeX dashboard-launch experiment.
+- **Xromwell** is a Cromwell-derived Xbox executable (XBE) that can be launched from a dashboard, provided the console's existing softmod or BIOS permits the unsigned executable to run.
+- **xbeboot** is a separate Xbox Linux XBE bootloader project designed to load a Linux kernel and optional initrd using a configuration file.
+
+The project must inspect the actual source and build requirements of the chosen loader before deciding whether to use Xromwell, xbeboot, or a carefully maintained integration. Do not assume that a BIOS replacement and an XBE launcher have identical initialization behavior.
+
+Upstream references:
+- Cromwell/Xromwell: https://github.com/XboxDev/cromwell
+- Xbox Linux XBE bootloader: https://github.com/xbox-linux/xbeboot
+
 ## Xbox boot handoff
 
 The existing ISOLINUX PC BIOS boot path is not an original Xbox boot path. Before an image can boot on an original Xbox, X-GeeX needs a verified Xbox-compatible boot handoff and a kernel/initramfs arrangement that matches it.
 
-The build must preserve the GeeXboX userspace assumptions while adapting hardware initialization, storage, video, audio, input, and startup services to Xbox hardware.
+The Xbox DVD drive is an IDE/ATAPI device. Linux should discover and identify it through the kernel's IDE/ATAPI device probing. A BIOS ROM dump or reverse-search is not required as the ordinary mechanism for detecting the DVD drive. Any firmware-specific quirk should be documented separately if testing demonstrates that one exists.
+
+The bootloader's job is to load and hand off to the kernel. The Linux kernel and userspace are responsible for normal device enumeration and media access after boot.
 
 ## Safe development sequence
 
@@ -38,4 +54,6 @@ The build must preserve the GeeXboX userspace assumptions while adapting hardwar
 4. Reproduce the stock GeeXboX kernel configuration as closely as possible.
 5. Build and validate the Xbox-targeted kernel and required modules.
 6. Implement and test the Xbox boot handoff independently.
-7. Integrate userspace and test progressively before producing a release image.
+7. Boot to a minimal initramfs before integrating the full media-center userspace.
+8. Validate controller input, IDE/ATAPI, video, audio, Ethernet, and storage independently.
+9. Integrate userspace and test progressively before producing a release image.
