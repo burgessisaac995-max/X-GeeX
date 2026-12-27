@@ -8,23 +8,34 @@ The supplied GeeXboX 1.0 i386 ISO is a PC live-CD layout. Its ISOLINUX configura
 - `initrd.gz` — the initial RAM filesystem
 - `root=/dev/ram0`, `init=linuxrc`, and `boot=cdrom` — startup parameters for the live system
 
-This is useful as a reference for the original multimedia userspace, but ISOLINUX's PC BIOS boot path is not an original Xbox boot path.
+The extracted kernel binary contains this exact build string:
+
+```
+2.6.16.17 (aurel@homer) #1 Wed Jun 21 22:11:36 CEST 2006
+```
+
+This confirms the kernel version from the actual ISO payload. The ISO does not contain the matching kernel source tree; it contains the compiled `vmlinuz` binary and initramfs.
 
 ## What the Xbox patch changes
 
-The supplied `linux-2.6.16-xbox.patch.gz` is intended to patch Linux kernel source. It adds Xbox platform support to the kernel tree. It does not turn an ordinary PC ISO into an Xbox-bootable disc on its own.
+The supplied `linux-2.6.16-xbox.patch.gz` is a source-code patch for the Linux 2.6.16 series. It adds Xbox platform support to the kernel tree. It does not turn an ordinary PC ISO into an Xbox-bootable disc on its own, and it cannot be applied directly to the compiled `vmlinuz` binary.
 
-## Required design work
+## Exact source requirement
 
-Before an image can boot on an original Xbox, X-GeeX needs a verified Xbox-compatible boot handoff and a kernel/initramfs arrangement that matches it. The build must also preserve the GeeXboX userspace assumptions while adapting hardware initialization, storage, video, audio, input, and startup services to the Xbox.
+The first source target to test is Linux 2.6.16.17, matching the version embedded in the ISO kernel. Obtain that source revision, apply the Xbox patch in a separate working copy, and record every clean hunk, offset, fuzz application, or rejection. Do not silently accept rejected hunks or assume a patch for the 2.6.16 base is automatically identical to a patch for 2.6.16.17.
 
-Do not replace `vmlinuz` with an arbitrary kernel or assume the original initramfs will work unchanged. Validate the kernel configuration, module set, initramfs contents, command line, and bootloader contract together.
+## Xbox boot handoff
+
+The existing ISOLINUX PC BIOS boot path is not an original Xbox boot path. Before an image can boot on an original Xbox, X-GeeX needs a verified Xbox-compatible boot handoff and a kernel/initramfs arrangement that matches it.
+
+The build must preserve the GeeXboX userspace assumptions while adapting hardware initialization, storage, video, audio, input, and startup services to Xbox hardware.
 
 ## Safe development sequence
 
 1. Keep the original ISO unchanged and work only in the generated staging directory.
-2. Identify the exact kernel source revision and test the patch with a dry run.
-3. Reproduce the stock boot in a PC emulator as a baseline.
-4. Build the Xbox-targeted kernel and inspect its configuration and modules.
-5. Implement and test the Xbox boot handoff independently.
-6. Integrate the userspace and test progressively before producing a release image.
+2. Obtain the exact Linux 2.6.16.17 source tree.
+3. Test the Xbox patch against that tree and inspect all hunks.
+4. Reproduce the stock GeeXboX kernel configuration as closely as possible.
+5. Build and validate the Xbox-targeted kernel and required modules.
+6. Implement and test the Xbox boot handoff independently.
+7. Integrate userspace and test progressively before producing a release image.
