@@ -1,0 +1,51 @@
+name: X-GeeX FTPiiU transport host build
+
+on:
+  push:
+    paths:
+      - "src/updater/**"
+      - "tests/ftp_iiu_probe.c"
+      - ".github/workflows/transport-host.yml"
+  pull_request:
+    paths:
+      - "src/updater/**"
+      - "tests/ftp_iiu_probe.c"
+      - ".github/workflows/transport-host.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-host-compile:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 MinGW-w64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+
+      - name: Compile with strict warnings
+        shell: msys2 {0}
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -pedantic \
+            -I src/updater \
+            tests/ftp_iiu_probe.c src/updater/ftp_ftp_iiu.c \
+            -lws2_32 -o ftp_iiu_probe.exe
+
+      - name: Verify provider registration
+        shell: msys2 {0}
+        run: ./ftp_iiu_probe.exe --self-test
+
+      - name: Upload host test executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: xgeex-ftp-iiu-host-probe
+          path: ftp_iiu_probe.exe
+          if-no-files-found: error
+          retention-days: 7
