@@ -2,42 +2,25 @@
 
 **X-GeeX** is a project to adapt the classic GeeXboX multimedia Linux distribution for the original Microsoft Xbox, initially targeting the 1.6/1.6B motherboard family.
 
-X-GeeX is not a Windows Media Center port and does not replace the Xbox dashboard. The intended first release is a lightweight Linux media center that can be launched manually from the existing UnleashX Applications menu.
+X-GeeX is not a Windows Media Center port and does not replace the Xbox dashboard. The intended experience is a lightweight Linux media center launched manually from the existing UnleashX Applications menu.
 
 ## Project deliverables
 
 1. A dashboard-launched Xbox Linux application.
 2. A separate Xbox-bootable disc image for testing.
-3. A lightweight media-center interface and playback stack.
-4. A later, non-destructive installer that preserves existing Xbox partitions and dashboard files.
+3. A lightweight, controller-operated media-center interface and playback stack.
+4. A native self-updating system with a bootstrap helper and rollback, included in the first bootable prototype.
+5. A later, non-destructive installer that preserves existing Xbox partitions and dashboard files.
 
-## Verified inputs and source patch
+## Current status
 
-The local GeeXboX 1.0 ISO contains Linux kernel **2.6.16.17**, confirmed from the extracted kernel's embedded build string:
+**X-GeeX is still in development. No bootable prototype or Final Build 1.0 exists.**
 
-```
-2.6.16.17 (aurel@homer) #1 Wed Jun 21 22:11:36 CEST 2006
-```
+The Linux 2.6.16.17 source tree has received the Xbox patch cleanly (63 files, 80 hunks, zero rejects). This verifies patch application only; no Xbox kernel has been compiled yet.
 
-The supplied Xbox Linux patch has been applied successfully to a separate copy of the exact 2.6.16.17 source tree:
+The repository now includes a native C FTPiiU transport provider and a host-side probe. The provider compiles on New_Dell with strict GCC warnings enabled, and its provider-registration self-test passes. This is a Windows-host test, not an Xbox Linux build. Earlier live FTPiiU LIST/RETR tests succeeded, but a fresh connection attempt did not complete because the FTP endpoint did not respond.
 
-- 63 files patched
-- 80 hunks applied
-- 16,284 lines added and 125 removed
-- zero rejected hunks
-
-This confirms patch application, not a successful kernel build. No Xbox kernel has been compiled yet.
-
-## Intended user experience
-
-- Boot the Xbox normally.
-- Open Applications in the existing dashboard.
-- Select **X-GeeX**.
-- Launch Linux manually.
-- Navigate the media center with the original Xbox controller, once native controller input is implemented and tested.
-- Play local media and, if hardware and decoder testing succeeds, DVDs/VCDs and network media.
-
-The DVD drive is expected to be accessed through Linux IDE/ATAPI support. DVD playback and commercial-disc compatibility are unverified. The PC GeeXboX hardware list's "Xbox GamePad" entry is not proof of direct controller support on the Xbox console.
+See [Build status](docs/BUILD_STATUS.md) for the exact verified state and remaining blockers.
 
 ## Xbox dashboard launch approach
 
@@ -51,42 +34,42 @@ E:\Apps\X-GeeX\
   initrd.gz
 ```
 
-The XBE Linux bootloader will be built in hard-drive loading mode, so the kernel and initrd remain separate files beside the XBE. The upstream loader documents a 1 MB limit for its embedded-kernel mode; the HDD mode loads files from the XBE directory. The existing GeeXboX kernel is 2,263,944 bytes, so embedded mode is not suitable.
+The HDD-loading XBE approach remains a candidate. The existing GeeXboX kernel is larger than the documented 1 MB embedded-kernel limit of the upstream xbeboot loader, so HDD-loading mode is required if that loader is selected.
 
-Cromwell is primarily a replacement Xbox BIOS. Xromwell is a Cromwell-derived Xbox executable that can be launched like another XBE. The exact loader implementation must be inspected and tested before final selection. The project does not currently require flashing a BIOS.
+The user-supplied Claude archive contains an untested XBE and initrd but no kernel. Its XBE has not been independently rebuilt or tested on the console. The assumed E: device mapping must be verified before relying on its startup script.
 
-See [Xbox dashboard install and test plan](docs/XBOX_DASHBOARD_INSTALL.md) and [boot-chain notes](docs/BOOT_CHAIN.md).
+Cromwell is primarily a replacement Xbox BIOS. Xromwell is a Cromwell-derived Xbox executable. The project does not require flashing a BIOS; manual dashboard launch remains the target.
+
+## Kernel and FATX support
+
+The patched kernel tree contains Xbox CPU, I²C, framebuffer, and partition support. The FATX filesystem implementation is also present, but the saved kernel configuration does not enable it. Its Kconfig option is gated by a hidden BROKEN symbol and explicitly warns that the driver is fragile and may cause filesystem corruption. Do not force-enable it without reviewing the driver and validating read-only behavior.
 
 ## Media-center design
 
-The target is a lightweight, controller-operated media center inspired by the living-room experience of Windows XP Media Center, implemented with Linux software rather than porting Windows Media Center.
-
 Planned features include local audio/video/photo browsing, MPEG playback, DVD/VCD investigation, network media, and optional later demos or source ports. Every feature must be checked against Xbox-specific drivers, memory limits, and CPU performance.
+
+DVD/VCD playback and native Xbox controller input remain unverified.
 
 See [Media Center Edition design specification](docs/MEDIA_CENTER_EDITION.md).
 
 ## Native self-updating system
 
-The first X-GeeX prototype is required to include a complete native-code updater that can update itself, drivers, applications, libraries, and kernel components. A small bootstrap helper and rollback path are included from the first prototype so updater self-replacement does not depend on a future updater.
+The first X-GeeX prototype must include a complete native-code updater that can update itself, drivers, applications, libraries, and kernel components. A small bootstrap helper and rollback path are required from the first image.
 
-See [Native self-updating updater design](docs/UPDATER_DESIGN.md) for the architecture, FTP update-host plan, package verification, safe installation, rollback, and hardware acceptance tests. The design is documented; the updater and Xbox-side download path have not yet been implemented or tested.
+The FTPiiU transport is an initial read-only update source. The transport layer is implemented and host-compiled; the manifest parser, package verifier, installer, self-update bootstrap, rollback, and Xbox-side transfer are not yet complete.
 
-## Windows build environment
+See [Native self-updating updater design](docs/UPDATER_DESIGN.md) and [FTPiiU transport status](docs/FTPiiU_TRANSPORT.md).
 
-The connected build PC runs Windows. The installed MinGW GCC identifies its target as `x86_64-w64-mingw32`, so it is not a Linux i386 kernel compiler. The installed MinGW linker supports PE emulations rather than the ELF linker target required by the legacy Xbox bootloader build. WSL is not part of this project plan.
+## Build environment
 
-A compatible Windows-hosted cross-toolchain or another verified Windows-native build route is still needed before compiling the kernel and XBE loader.
+New_Dell is a Windows build machine. Its existing MinGW compiler targets Windows and cannot build the Linux i386 kernel. No suitable Windows-hosted Linux i386 toolchain has yet been verified. Claude reported a separate Linux workspace with GCC 4.8.5, but that environment has not yet been reconciled with the current source tree.
+
+No WSL environment is part of this project plan.
 
 ## Repository contents
 
-This repository contains project documentation and build scripts. The original GeeXboX ISO, Xbox patch archive, and generated build artifacts remain local inputs. Do not publish the original ISO or a derivative containing bundled GeeXboX files until redistribution permissions are confirmed.
+The repository contains project documentation, the native FTPiiU transport source, and its host-side test probe. Original GeeXboX ISO inputs, Xbox patch archives, and generated build artifacts remain local. Do not publish the original ISO or derivative bundles containing GeeXboX userspace until redistribution permissions are confirmed.
 
-## Current status
+## Release discipline
 
-- [Build status](docs/BUILD_STATUS.md)
-- [Xbox boot-chain notes](docs/BOOT_CHAIN.md)
-- [Xbox dashboard installation/test plan](docs/XBOX_DASHBOARD_INSTALL.md)
-- [Media Center Edition design](docs/MEDIA_CENTER_EDITION.md)
-- [Native self-updating updater design](docs/UPDATER_DESIGN.md)
-
-No ISO has been regenerated, no XBE has been built, and no files have been installed on the Xbox yet.
+Development commits and test artifacts are not final releases. Only a complete build that includes the required updater and passes the physical Xbox acceptance tests may be labeled **Final Build 1.0**.
