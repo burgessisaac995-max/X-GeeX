@@ -110,3 +110,20 @@ The Wii U FTPiiU update directories exist. Host-side FTP transport has historica
 ## Security and distribution
 
 Keep credentials, console network details, and signing private keys out of GitHub. Do not publish the original GeeXboX ISO or derivative bundles containing its userspace until redistribution permissions are confirmed. Keep the original ISO and patch inputs unchanged.
+
+## Additional checks — 2027-01-01
+
+### GitHub host CI
+
+- Added `.github/workflows/transport-host.yml` to compile the FTPiiU transport on Windows using MSYS2 MinGW-w64.
+- GitHub Actions run #1 completed successfully: workflow setup, strict C compile, provider-registration self-test, and executable artifact upload all passed.
+- Run: https://github.com/burgessisaac995-max/X-GeeX/actions/runs/53258117360
+- Artifact: `xgeex-ftp-iiu-host-probe`, 52,144 bytes, SHA-256 `821df83dd02b73f0b195f8d1a1a08676afcc90e1ba8d17cd2ba8bbbe418a9811`. The artifact expires 2027-01-09.
+- This artifact is a Windows host-side probe, not an Xbox Linux executable or X-GeeX release.
+
+### FATX static review
+
+- The legacy FATX driver exposes write-capable file operations (`.write`, `.writev`, `.aio_write`), page-cache write operations, truncate/setattr, and directory mutation operations (create/unlink/mkdir/rmdir/rename).
+- The initrd mounts E: read-only, which is necessary, but the driver is still explicitly marked DANGEROUS and fragile in Kconfig.
+- FATX remains disabled in the saved kernel configuration. No attempt was made to bypass the hidden BROKEN dependency or enable all BROKEN kernel options.
+- See [FATX read-only mount review](FATX_READONLY_REVIEW.md). No runtime FATX test or Xbox boot test has been performed.
